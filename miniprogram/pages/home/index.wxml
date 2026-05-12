@@ -1,0 +1,9 @@
+<view class="home-page">
+  <image class="home-bg" src="{{backgroundUrl}}" mode="aspectFill" />
+  <button
+    class="seed-hotspot"
+    hover-class="seed-hotspot-active"
+    aria-label="播种种子"
+    bindtap="enterTree"
+  ></button>
+</view>

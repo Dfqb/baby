@@ -1,0 +1,15 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/tree/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "成长树",
+    "navigationBarBackgroundColor": "#f8f2e8",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f8f2e8",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

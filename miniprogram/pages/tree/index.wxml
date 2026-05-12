@@ -1,0 +1,158 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="loading">
+    <view class="seed-pulse"></view>
+    <text class="loading-text">成长树正在醒来</text>
+  </view>
+
+  <block wx:else>
+    <view wx:if="{{nodes.length === 0}}" class="empty-stage">
+      <view class="soil"></view>
+      <view class="seed"></view>
+      <text class="empty-title">第一颗种子正在等待发芽</text>
+      <text class="empty-subtitle">在后端添加成长节点后，枝桠会从这里慢慢长出。</text>
+    </view>
+
+    <scroll-view
+      wx:else
+      class="tree-scroll"
+      scroll-y
+      enhanced
+      show-scrollbar="{{false}}"
+      scroll-with-animation
+    >
+      <view class="tree-canvas" style="height: {{treeHeight}}rpx;">
+        <view class="tree-ground"></view>
+        <view class="tree-trunk"></view>
+        <view class="tree-top-leaves"></view>
+
+        <block wx:for="{{nodes}}" wx:key="_id">
+          <view
+            class="branch branch-{{item.side}}"
+            style="top: {{item.top}}rpx;"
+            bindtap="openDetail"
+            data-id="{{item._id}}"
+          >
+            <view class="branch-line"></view>
+            <view class="leaf leaf-one"></view>
+            <view class="leaf leaf-two"></view>
+            <view class="memory-card">
+              <view class="photo-wrap">
+                <image
+                  wx:if="{{item.coverImage}}"
+                  class="memory-photo"
+                  src="{{item.coverImage}}"
+                  mode="aspectFill"
+                />
+                <view wx:else class="photo-fallback">
+                  <text wx:if="{{item.imageResolvingFailed}}">图片加载中</text>
+                  <text wx:else>{{item.titleShort}}</text>
+                </view>
+              </view>
+              <view class="memory-info">
+                <text class="memory-title">{{item.title}}</text>
+                <text class="memory-date">{{item.ageLabel || item.displayDate}}</text>
+              </view>
+            </view>
+          </view>
+        </block>
+      </view>
+    </scroll-view>
+  </block>
+
+  <view wx:if="{{detailVisible}}" class="modal-mask" bindtap="closeDetail">
+    <view class="detail-sheet" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="sheet-header">
+        <view>
+          <text class="sheet-title">{{selectedNode.title}}</text>
+          <text class="sheet-date">{{selectedNode.ageLabel || selectedNode.displayDate}}</text>
+        </view>
+        <view class="sheet-close" bindtap="closeDetail">×</view>
+      </view>
+
+      <view wx:if="{{detailLoading}}" class="detail-loading">
+        <view class="seed-pulse small"></view>
+        <text>正在展开这段记忆</text>
+      </view>
+
+      <block wx:else>
+        <swiper
+          wx:if="{{selectedNode.images.length > 0}}"
+          class="photo-swiper"
+          indicator-dots
+          circular
+          indicator-color="rgba(255,255,255,0.55)"
+          indicator-active-color="#ffffff"
+        >
+          <block wx:for="{{selectedNode.images}}" wx:key="*this">
+            <swiper-item>
+              <image class="detail-photo" src="{{item}}" mode="aspectFill" />
+            </swiper-item>
+          </block>
+        </swiper>
+
+        <view wx:else class="detail-photo-fallback">
+          <text wx:if="{{selectedNode.imageResolvingFailed}}">图片加载中</text>
+          <text wx:else>{{selectedNode.titleShort}}</text>
+        </view>
+
+        <scroll-view class="detail-content" scroll-y show-scrollbar="{{false}}">
+          <view class="message-card">
+            <text class="message-title">给宝宝的话</text>
+            <text class="message-body">{{selectedNode.message || '愿你像这棵树一样，慢慢长高，也一直被爱包围。'}}</text>
+          </view>
+
+          <view class="comments-section">
+            <view class="comments-title-row">
+              <text class="comments-title">亲友留言</text>
+              <text class="comments-count">{{comments.length}} 条</text>
+            </view>
+
+            <view wx:if="{{comments.length === 0}}" class="comment-empty">还没有留言</view>
+
+            <block wx:else>
+              <block wx:for="{{comments}}" wx:key="_id">
+                <view class="comment-item">
+                  <image
+                    wx:if="{{item.avatarUrl}}"
+                    class="comment-avatar"
+                    src="{{item.avatarUrl}}"
+                    mode="aspectFill"
+                  />
+                  <view wx:else class="comment-avatar avatar-fallback">{{item.nickNameInitial}}</view>
+                  <view class="comment-main">
+                    <view class="comment-meta">
+                      <text class="comment-name">{{item.nickName}}</text>
+                      <text class="comment-time">{{item.displayTime}}</text>
+                    </view>
+                    <text class="comment-content">{{item.content}}</text>
+                  </view>
+                </view>
+              </block>
+            </block>
+          </view>
+        </scroll-view>
+
+        <view class="comment-bar">
+          <input
+            class="comment-input"
+            value="{{commentText}}"
+            placeholder="写下祝福"
+            maxlength="200"
+            confirm-type="send"
+            bindinput="onCommentInput"
+            bindconfirm="submitComment"
+          />
+          <button
+            class="comment-submit"
+            loading="{{submitting}}"
+            disabled="{{submitting}}"
+            bindtap="submitComment"
+          >
+            发送
+          </button>
+        </view>
+      </block>
+    </view>
+  </view>
+</view>
